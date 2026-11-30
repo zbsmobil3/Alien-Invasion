@@ -229,15 +229,12 @@ class AlienInvasion:
     def _check_fleet_edges(self):
         """Respond appropriately if any aliens have reached an edge."""
         for alien in self.aliens.sprites():
-            if not self.at_edge:
-                if alien.check_edges():
-                    self.at_edge=True
-                    time=pygame.time.get_ticks()
-                    self._change_fleet_direction()
-                    while not pygame.time.get_ticks()> time+30:
-                        pass
-                    self.at_edge=False
-                    break
+            if alien.check_edges():
+                if alien.rect.right>=self.settings.screen_width:
+                    self._change_fleet_direction(True)
+                elif alien.rect.left<=self.settings.screen_width:
+                    self._change_fleet_direction(False)
+                break
 
     def _check_aliens_bottom(self):
         """Check if any aliens have reached the bottom of the screen."""
@@ -247,12 +244,15 @@ class AlienInvasion:
                 self._ship_hit()
                 break
 
-    def _change_fleet_direction(self):
+    def _change_fleet_direction(self,left):
         """Drop the entire fleet and change the fleet's direction."""
         for alien in self.aliens.sprites():
             alien.y += self.settings.fleet_drop_speed
             #alien.rect.y += self.settings.fleet_drop_speed
-        self.settings.fleet_direction *= -1
+        if left:
+            self.settings.fleet_direction = -1
+        else:
+            self.settings.fleet_direction = 1
 
     def _ship_hit(self):
         """Respond to the ship being hit by an alien."""
