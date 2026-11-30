@@ -1,7 +1,7 @@
 import sys
 from time import sleep
-import pygame #This was throwing errors for me so i asked ai and it just gave me a slightly different command to
-#run rather than hitting the play button in vs code and that works fine.  
+import pygame
+from random import *
 
 from settings import Settings
 from game_stats import GameStats
@@ -27,6 +27,7 @@ class AlienInvasion:
         self.settings.screen_height = self.screen.get_rect().height
 
 
+
         pygame.display.set_caption("Alien Invasion")
         #i'll probably create an icon here later
 
@@ -35,10 +36,14 @@ class AlienInvasion:
         self.sb = Scoreboard(self)
 
         self.bg_clr=(230,230,230)
+        self.bg=pygame.image.load('Assets/images/bg.png')
+        self.bg=pygame.transform.scale(self.bg, (2000, 1200))
 
         self.ship=Ship(self)
         self.bullets = pygame.sprite.Group()
         self.aliens = pygame.sprite.Group()
+
+        self.at_edge=False
 
         self._create_fleet()
 
@@ -126,7 +131,7 @@ class AlienInvasion:
         """Create the fleet of aliens."""
         #create an alien and keep adding aliens until there's no room left.
         #spacing between aliens is one alien width and one alien height.
-        alien = Alien(self)
+        alien = Alien(self,2)
         alien_width, alien_height = alien.rect.size
 
         current_x, current_y = alien_width, alien_height
@@ -141,7 +146,15 @@ class AlienInvasion:
 
     def _create_alien(self, x_position, y_position):
         """Create an alien and place it in the fleet."""
-        new_alien = Alien(self)
+        num=randint(0,7)
+        if not num:
+            num=randint(0,5)
+            if num:
+                new_alien = Alien(self,1)
+            else:
+                new_alien = Alien(self,3)
+        else:
+            new_alien = Alien(self,2)
         new_alien.x = x_position
         new_alien.rect.x = x_position
         new_alien.rect.y = y_position
@@ -170,11 +183,24 @@ class AlienInvasion:
         """Respond to bullet-alien collisions."""
         #remove any bullets and aliens that have collided.
         collisions = pygame.sprite.groupcollide(
-                self.bullets, self.aliens, True, True)
+                self.bullets, self.aliens, True, False)
 
         if collisions:
             for aliens in collisions.values():
-                self.stats.score += self.settings.alien_points * len(aliens)
+                for i in aliens:
+                    if i.type==1: #bonus
+                        self.stats.score += self.settings.alien_points * 5
+                        aliens.remove(i)
+                        i.kill()
+                    if i.type==3: #boss
+                        i.hits+=1
+                        if i.hits==2:
+                            self.stats.score += self.settings.alien_points * 3
+                            i.kill()
+                        aliens.remove(i)
+                    else:
+                        i.kill()
+                self.stats.score += self.settings.alien_points * len(aliens) #leftover (just regulars for now)
             self.stats.score += self.settings.alien_points
             self.sb.prep_score()
             self.sb.check_high_score()
@@ -204,7 +230,10 @@ class AlienInvasion:
         """Respond appropriately if any aliens have reached an edge."""
         for alien in self.aliens.sprites():
             if alien.check_edges():
-                self._change_fleet_direction()
+                if alien.rect.right>=self.settings.screen_width:
+                    self._change_fleet_direction(True)
+                elif alien.rect.left<=self.settings.screen_width:
+                    self._change_fleet_direction(False)
                 break
 
     def _check_aliens_bottom(self):
@@ -215,12 +244,15 @@ class AlienInvasion:
                 self._ship_hit()
                 break
 
-    def _change_fleet_direction(self):
+    def _change_fleet_direction(self,left):
         """Drop the entire fleet and change the fleet's direction."""
         for alien in self.aliens.sprites():
             alien.y += self.settings.fleet_drop_speed
             #alien.rect.y += self.settings.fleet_drop_speed
-        self.settings.fleet_direction *= -1
+        if left:
+            self.settings.fleet_direction = -1
+        else:
+            self.settings.fleet_direction = 1
 
     def _ship_hit(self):
         """Respond to the ship being hit by an alien."""

@@ -1,18 +1,31 @@
 import pygame
 from pygame.sprite import Sprite
 import math
+from random import *
 
 class Alien(Sprite):
     """A class to represent a single alien in the fleet."""
 
-    def __init__(self, ai_game):
+    def __init__(self, ai_game, type, hits=0):
         """Initialize the alien and set its starting position."""
         super().__init__()
         self.screen = ai_game.screen
         self.settings = ai_game.settings
 
+        self.type=type
+        self.hits=hits
+
+
+        self.offset=randint(0,400)/200
+
         #load the alien image and set its rect attribute.
-        self.image = pygame.image.load('Assets/images/enemy_4.png')
+        if self.type==3:
+            self.image = pygame.image.load('Assets/images/Enemy3.png')
+        elif self.type==2:
+            self.image = pygame.image.load('Assets/images/Enemy2.png')
+        else:
+            self.image = pygame.image.load('Assets/images/Enemy4.png')
+        self.image=pygame.transform.scale(self.image, (35, 35))
         self.rect = self.image.get_rect()
 
         #start each new alien near the top left of the screen.
@@ -34,5 +47,7 @@ class Alien(Sprite):
         self.x += self.settings.alien_speed * self.settings.fleet_direction
         self.rect.x = self.x
         self.t = pygame.time.get_ticks() / 1000.0
-        self.bob= 8*math.sin(self.t*2)
+        self.bob= 8*math.sin((self.t+self.offset)*2)
+        self.sway= 4*math.sin((self.t+self.offset)*1)
         self.rect.y= self.y+self.bob
+        self.rect.x+=self.sway
