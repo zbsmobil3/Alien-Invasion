@@ -191,15 +191,15 @@ class AlienInvasion:
                     if i.type==1: #bonus
                         self.stats.score += self.settings.alien_points * 5
                         aliens.remove(i)
-                        i.kill()
+                        i.trigger_fade=True
                     if i.type==3: #boss
                         i.hits+=1
                         if i.hits==2:
                             self.stats.score += self.settings.alien_points * 3
-                            i.kill()
+                            i.trigger_fade=True
                         aliens.remove(i)
                     else:
-                        i.kill()
+                        i.trigger_fade=True
                 self.stats.score += self.settings.alien_points * len(aliens) #leftover (just regulars for now)
             self.stats.score += self.settings.alien_points
             self.sb.prep_score()

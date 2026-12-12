@@ -20,11 +20,11 @@ class Alien(Sprite):
 
         #load the alien image and set its rect attribute.
         if self.type==3:
-            self.image = pygame.image.load('Assets/images/Enemy3.png')
+            self.image = pygame.image.load('Assets/images/Enemy3.png').convert_alpha()
         elif self.type==2:
-            self.image = pygame.image.load('Assets/images/Enemy2.png')
+            self.image = pygame.image.load('Assets/images/Enemy2.png').convert_alpha()
         else:
-            self.image = pygame.image.load('Assets/images/Enemy4.png')
+            self.image = pygame.image.load('Assets/images/Enemy4.png').convert_alpha()
         self.image=pygame.transform.scale(self.image, (35, 35))
         self.rect = self.image.get_rect()
 
@@ -33,6 +33,8 @@ class Alien(Sprite):
         self.rect.y = self.rect.height
         self.y = self.rect.y
         self.bob=0
+        self.trigger_fade=False
+        self.trigger_time=0
 
         #store the alien's exact horizontal position.
         self.x = float(self.rect.x)
@@ -51,3 +53,19 @@ class Alien(Sprite):
         self.sway= 4*math.sin((self.t+self.offset)*1)
         self.rect.y= self.y+self.bob
         self.rect.x+=self.sway
+        if self.trigger_fade:
+            if self.trigger_time==0:
+                self.trigger_time=self.t
+            self.image.set_alpha(256-(self.t*1000-self.trigger_time*1000)*2)
+            print(self.image.get_alpha())
+            if self.image.get_alpha()==0:
+                self.kill()
+
+            
+
+    def fade_out(self):
+        transparency=256
+        while transparency>0:
+            self.image.set_alpha(transparency)
+            transparency -=0.1
+        self.kill()
