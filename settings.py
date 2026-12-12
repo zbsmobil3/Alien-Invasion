@@ -26,7 +26,7 @@ class Settings:
         self.fleet_drop_speed = 7.5 #it'd probably make sense to make this dynamic in the future
 
         #how quickly the game speeds up
-        self.speedup_scale = 1.1
+        self.speedup_scale = 1.2
         #how quickly the alien point values increase
         self.score_scale = 1.5
 
@@ -37,7 +37,7 @@ class Settings:
         self.ship_speed = 0.1 #it was too slow
         self.bullet_speed = 0.5 #it was too slow
         self.bullet_speed_limit = 12
-        self.alien_speed = 0.65 #too fast
+        self.alien_speed = 1.1 #too fast
         self.ship_speed_limit = 6
 
         self.fleet_direction = 1 #fleet_direction of 1 represents right; -1 represents left.

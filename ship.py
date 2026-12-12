@@ -10,11 +10,11 @@ class Ship(Sprite):
         self.screen= ai_game.screen
         self.settings = ai_game.settings
         self.screen_rect=ai_game.screen.get_rect()
-        self.velo=0
+        self.velo=0.0001
 
         #Load the ship image and get its rect
-        self.image=pygame.image.load('Assets/images/ship.png')
-        self.image=pygame.transform.scale(self.image, (35, 35))
+        self.image=pygame.image.load('Assets/images/ship2.png')
+        self.image=pygame.transform.scale(self.image, (70, 70))
         self.rect=self.image.get_rect()
 
         #start each new ship at the bottom of the screen
