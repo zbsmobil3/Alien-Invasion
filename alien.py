@@ -57,6 +57,5 @@ class Alien(Sprite):
             if self.trigger_time==0:
                 self.trigger_time=self.t
             self.image.set_alpha(256-(self.t*1000-self.trigger_time*1000)*2)
-            print(self.image.get_alpha())
             if self.image.get_alpha()==0:
                 self.kill()

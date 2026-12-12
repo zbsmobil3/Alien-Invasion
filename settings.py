@@ -19,7 +19,7 @@ class Settings:
         #bullet settings
         self.bullet_width = 3
         self.bullet_height = 15
-        self.bullet_color = (0, 0, 0)
+        self.bullet_color = (250, 250, 250)
         self.bullets_allowed = 3
 
         #alien settings
