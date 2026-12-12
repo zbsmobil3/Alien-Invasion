@@ -60,12 +60,3 @@ class Alien(Sprite):
             print(self.image.get_alpha())
             if self.image.get_alpha()==0:
                 self.kill()
-
-            
-
-    def fade_out(self):
-        transparency=256
-        while transparency>0:
-            self.image.set_alpha(transparency)
-            transparency -=0.1
-        self.kill()
