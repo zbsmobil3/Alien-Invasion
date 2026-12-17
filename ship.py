@@ -32,18 +32,18 @@ class Ship(Sprite):
         """Update the ship's position based on the movement flag."""
         if (self.moving_right and self.rect.right < self.screen_rect.right) and (not(self.moving_left and self.rect.left)):
             if self.velo<-1:
-                self.velo*= 0.8 #SOFT SWITCH
+                self.velo*= self.settings.ship_soft_switch_speed
             else:
                 self.velo+= self.settings.ship_speed
             #self.x += self.settings.ship_speed
         elif self.moving_left and self.rect.left > 0:
             if self.velo>1:
-                self.velo*= 0.8
+                self.velo*= self.settings.ship_soft_switch_speed
             else:
                 self.velo-= self.settings.ship_speed
             #self.x -= self.settings.ship_speed
         else:
-            self.velo*=0.9 #FRICTION
+            self.velo*=self.settings.ship_friction
 
         if abs(self.velo)>self.settings.ship_speed_limit:
             self.velo=self.settings.ship_speed_limit * (self.velo/abs(self.velo))

@@ -14,6 +14,8 @@ class Settings:
 
         #ship settings
         self.ship_limit = 3
+        self.ship_friction = 0.9
+        self.ship_soft_switch_speed = 0.8
 
 
         #bullet settings
