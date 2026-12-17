@@ -1,6 +1,7 @@
 import sys
 from time import sleep
 import pygame
+from random import *
 
 from settings import Settings
 from game_stats import GameStats
@@ -9,7 +10,7 @@ from button import Button
 from ship import Ship
 from bullet import Bullet
 from alien import Alien
-
+ 
 
 class AlienInvasion:
     """Class to manage overall game behavior"""
@@ -25,6 +26,9 @@ class AlienInvasion:
         self.settings.screen_width = self.screen.get_rect().width
         self.settings.screen_height = self.screen.get_rect().height
 
+        self.image=pygame.image.load('Assets/images/bg2.png')
+        self.image=pygame.transform.scale(self.image, (2000, 1200))
+        self.rect=self.image.get_rect()
 
         pygame.display.set_caption("Alien Invasion")
         #i'll probably create an icon here later
@@ -38,6 +42,8 @@ class AlienInvasion:
         self.ship=Ship(self)
         self.bullets = pygame.sprite.Group()
         self.aliens = pygame.sprite.Group()
+
+        self.at_edge=False
 
         self._create_fleet()
 
@@ -125,11 +131,11 @@ class AlienInvasion:
         """Create the fleet of aliens."""
         #create an alien and keep adding aliens until there's no room left.
         #spacing between aliens is one alien width and one alien height.
-        alien = Alien(self)
+        alien = Alien(self,2)
         alien_width, alien_height = alien.rect.size
 
-        current_x, current_y = alien_width, alien_height
-        while current_y < (self.settings.screen_height - 3 * alien_height):
+        current_x, current_y = alien_width, alien_height+150
+        while current_y < (self.settings.screen_height - 4 -150):
             while current_x < (self.settings.screen_width - 2 * alien_width):
                 self._create_alien(current_x, current_y)
                 current_x += 2 * alien_width
@@ -140,10 +146,19 @@ class AlienInvasion:
 
     def _create_alien(self, x_position, y_position):
         """Create an alien and place it in the fleet."""
-        new_alien = Alien(self)
+        num=randint(0,7)
+        if not num:
+            num=randint(0,5)
+            if num:
+                new_alien = Alien(self,1)
+            else:
+                new_alien = Alien(self,3)
+        else:
+            new_alien = Alien(self,2)
         new_alien.x = x_position
         new_alien.rect.x = x_position
         new_alien.rect.y = y_position
+        new_alien.y=y_position
         self.aliens.add(new_alien)
 
     def _fire_bullet(self):
@@ -168,11 +183,24 @@ class AlienInvasion:
         """Respond to bullet-alien collisions."""
         #remove any bullets and aliens that have collided.
         collisions = pygame.sprite.groupcollide(
-                self.bullets, self.aliens, True, True)
+                self.bullets, self.aliens, True, False)
 
         if collisions:
             for aliens in collisions.values():
-                self.stats.score += self.settings.alien_points * len(aliens)
+                for i in aliens:
+                    if i.type==1: #bonus
+                        self.stats.score += self.settings.alien_points * 5
+                        aliens.remove(i)
+                        i.trigger_fade=True
+                    if i.type==3: #boss
+                        i.hits+=1
+                        if i.hits==2:
+                            self.stats.score += self.settings.alien_points * 3
+                            i.trigger_fade=True
+                        aliens.remove(i)
+                    else:
+                        i.trigger_fade=True
+                self.stats.score += self.settings.alien_points * len(aliens) #leftover (just regulars for now)
             self.stats.score += self.settings.alien_points
             self.sb.prep_score()
             self.sb.check_high_score()
@@ -202,7 +230,10 @@ class AlienInvasion:
         """Respond appropriately if any aliens have reached an edge."""
         for alien in self.aliens.sprites():
             if alien.check_edges():
-                self._change_fleet_direction()
+                if alien.rect.right>=self.settings.screen_width:
+                    self._change_fleet_direction(True)
+                elif alien.rect.left<=self.settings.screen_width:
+                    self._change_fleet_direction(False)
                 break
 
     def _check_aliens_bottom(self):
@@ -213,11 +244,15 @@ class AlienInvasion:
                 self._ship_hit()
                 break
 
-    def _change_fleet_direction(self):
+    def _change_fleet_direction(self,left):
         """Drop the entire fleet and change the fleet's direction."""
         for alien in self.aliens.sprites():
-            alien.rect.y += self.settings.fleet_drop_speed
-        self.settings.fleet_direction *= -1
+            alien.y += self.settings.fleet_drop_speed
+            #alien.rect.y += self.settings.fleet_drop_speed
+        if left:
+            self.settings.fleet_direction = -1
+        else:
+            self.settings.fleet_direction = 1
 
     def _ship_hit(self):
         """Respond to the ship being hit by an alien."""
@@ -244,7 +279,8 @@ class AlienInvasion:
 
     def _update_screen(self):
         """Update images on the screen, and flip to the new screen."""
-        self.screen.fill(self.settings.bg_clr)
+        #self.screen.fill(self.settings.bg_clr)
+        self.screen.blit(self.image, self.rect)
         for bullet in self.bullets.sprites():
             bullet.draw_bullet()
         self.ship.blitme()
