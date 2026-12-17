@@ -30,7 +30,7 @@ class AlienInvasion:
         self.image=pygame.transform.scale(self.image, (2000, 1200))
         self.rect=self.image.get_rect()
 
-        pygame.display.set_caption("Alien Invasion")
+        pygame.display.set_caption("Planet Defender")
         #i'll probably create an icon here later
 
         #create an instance to store game statistics, and create a scoreboard.
