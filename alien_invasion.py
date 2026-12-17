@@ -150,9 +150,9 @@ class AlienInvasion:
         if not num:
             num=randint(0,5)
             if num:
-                new_alien = Alien(self,"boss")
-            else:
                 new_alien = Alien(self,"bonus")
+            else:
+                new_alien = Alien(self,"boss")
         else:
             new_alien = Alien(self,"reg")
         new_alien.x = x_position
