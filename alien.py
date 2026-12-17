@@ -19,12 +19,12 @@ class Alien(Sprite):
         self.offset=randint(0,400)/200
 
         #load the alien image and set its rect attribute.
-        if self.type==3:
+        if self.type=="boss":
             self.image = pygame.image.load('Assets/images/Enemy3.png').convert_alpha()
-        elif self.type==2:
-            self.image = pygame.image.load('Assets/images/Enemy2.png').convert_alpha()
-        else:
+        elif self.type=="bonus":
             self.image = pygame.image.load('Assets/images/Enemy4.png').convert_alpha()
+        else: #reg
+            self.image = pygame.image.load('Assets/images/Enemy2.png').convert_alpha()
         self.image=pygame.transform.scale(self.image, (35, 35))
         self.rect = self.image.get_rect()
 

@@ -150,11 +150,11 @@ class AlienInvasion:
         if not num:
             num=randint(0,5)
             if num:
-                new_alien = Alien(self,1)
+                new_alien = Alien(self,"boss")
             else:
-                new_alien = Alien(self,3)
+                new_alien = Alien(self,"bonus")
         else:
-            new_alien = Alien(self,2)
+            new_alien = Alien(self,"reg")
         new_alien.x = x_position
         new_alien.rect.x = x_position
         new_alien.rect.y = y_position
@@ -188,17 +188,17 @@ class AlienInvasion:
         if collisions:
             for aliens in collisions.values():
                 for i in aliens:
-                    if i.type==1: #bonus
+                    if i.type=="bonus": #bonus
                         self.stats.score += self.settings.alien_points * 5
                         aliens.remove(i)
                         i.trigger_fade=True
-                    if i.type==3: #boss
+                    if i.type=="boss": #boss
                         i.hits+=1
                         if i.hits==2:
                             self.stats.score += self.settings.alien_points * 3
                             i.trigger_fade=True
                         aliens.remove(i)
-                    else:
+                    else: #reg
                         i.trigger_fade=True
                 self.stats.score += self.settings.alien_points * len(aliens) #leftover (just regulars for now)
             self.stats.score += self.settings.alien_points
