@@ -26,7 +26,7 @@ class AlienInvasion:
         self.settings.screen_width = self.screen.get_rect().width
         self.settings.screen_height = self.screen.get_rect().height
 
-        self.image=pygame.image.load('Assets/images/bg2.png')
+        self.image=pygame.image.load('Assets/images/bg (2).png')
         self.image=pygame.transform.scale(self.image, (2000, 1200))
         self.rect=self.image.get_rect()
 
